@@ -6,7 +6,7 @@ authors = ["Emily Aiken, Lucio Melito, Andrew Vaziri"]
 
 
 [tool.poetry.dependencies]
-python = ">=3.9,<3.13"
+python = ">=3.10,<3.13"
 pandas = ">=2.0.0"
 numpy = ">=2.0.0"
 mypy = ">=1.0.0"

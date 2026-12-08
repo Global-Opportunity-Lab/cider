@@ -4,11 +4,40 @@
 ### Documentation
 Visit [cider's documentation](https://global-policy-lab.github.io/cider-documentation/intro.html). 
 
+### Versions
+This branch (`refactor/dask-migration`) runs on [Dask](https://docs.dask.org/). The original PySpark implementation is on `master`. The configs, feature names and module structure are the same; the differences are the compute engine and the `dask:` config block described below.
+
 ### Deployment
+Requires Python 3.10, 3.11 or 3.12.
+
 To install, and manage dependencies and virtual environments this project uses Poetry. Follow the [instructions](https://python-poetry.org/docs/) to
 install Poetry.
 
-From the root directory `poetry update` followed by `poetry install`, this will establish a venv with all the needed dependencies.
+From the root directory run `poetry install`. This installs the versions pinned in `poetry.lock` into a venv. Run `poetry update` only when you intend to change dependency versions.
+
+If Poetry picks up an active conda environment instead of creating a venv, deactivate it first (`conda deactivate`) or point Poetry at an interpreter with `poetry env use /path/to/python3.12`.
+
+Alternatively, with conda: `conda env create -f environment_minimal.yml`, `conda activate cider`, `pip install -r requirements.txt`, then `pip install -e .` from the repository root. `env.yml` and `env_v3_win.yml` are environments for the old PySpark version and do not work with this branch.
+
+### Dask settings
+cider starts a local Dask cluster from the `dask:` block of the config file. All keys are optional; the defaults are:
+
+```yaml
+dask:
+  n_workers: 4
+  threads_per_worker: 1
+  memory_limit: auto      # memory per worker, e.g. 16GiB
+  silence_logs: true
+  shuffle_method: tasks   # see below
+```
+
+On larger data, give each worker more memory rather than adding workers. For example, featurizing about a year of CDR for roughly 12,000 subscribers has run with `n_workers: 7`, `threads_per_worker: 2`, `memory_limit: 16GiB`.
+
+`shuffle_method` defaults to `tasks`. Dask's own default on a distributed cluster is the peer-to-peer shuffle (`p2p`), which fails on cider's group-bys and merges with `RuntimeError: P2P ... failed during transfer phase`. cider sets `tasks` itself, so scripts no longer need `dask.config.set({'dataframe.shuffle.method': 'tasks'})`.
+
+If a Dask client already exists when cider starts (for example one you created to connect to a remote cluster), cider uses it and ignores `n_workers`, `threads_per_worker` and `memory_limit`.
+
+Configs written for the PySpark version have a `spark:` block. It is ignored on this branch; replace it with a `dask:` block.
 
 Once your venv is made you can use `poetry run [command]` to run a single CLI command inside the venv.
 
@@ -30,8 +59,8 @@ Before contributing code please:
 
 * Run `make clear-nb` if you have made any changes to Jupyter notebooks you would like to commit.
 * Run `make lint [paths]` and manually correct any errors in the files you are changing.
-* Run `poetry update` if you made any changes to the dependencies. This will regenerate the `poetry.lock` file.
-* Run `make_test` and verify that the tests still pass. If they fail, confirm if they fail on master before assuming your code broke them.
+* Run `poetry lock` if you made any changes to the dependencies in `pyproject.toml`, and commit the regenerated `poetry.lock`.
+* Run `make test` and verify that the tests still pass. If they fail, confirm if they fail on master before assuming your code broke them.
 
 
 ### Testing

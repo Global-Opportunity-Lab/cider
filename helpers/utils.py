@@ -37,6 +37,7 @@ from importlib_resources import files as importlib_resources_files
 import numpy as np
 import pandas as pd
 import pyarrow as pa
+import dask
 import dask.dataframe as dd
 from dask.distributed import Client, LocalCluster
 from box import Box
@@ -60,6 +61,15 @@ def get_dask_client(cfg: Box) -> Client:
     Returns:
         Configured Dask client
     """
+    dask_cfg = cfg.get('dask', Box())
+
+    # Shuffle method for groupby/merge/set_index. Dask's default on a distributed
+    # client is the peer-to-peer ("p2p") shuffle, which fails on CIDER's workloads
+    # ("P2P ... failed during transfer phase"); the task-based shuffle works. Set it
+    # here so callers do not need their own dask.config workaround. Override with
+    # `dask: {shuffle_method: p2p}` in the config if needed.
+    dask.config.set({'dataframe.shuffle.method': dask_cfg.get('shuffle_method', 'tasks')})
+
     # Check if client already exists
     try:
         client = Client.current()
@@ -67,10 +77,7 @@ def get_dask_client(cfg: Box) -> Client:
     except ValueError:
         # No client exists, create one
         pass
-    
-    # Extract dask configuration
-    dask_cfg = cfg.get('dask', Box())
-    
+
     # Build cluster configuration
     n_workers = dask_cfg.get('n_workers', 4)
     threads_per_worker = dask_cfg.get('threads_per_worker', 1)

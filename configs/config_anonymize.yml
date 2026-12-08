@@ -1,13 +1,10 @@
-spark:
-  app:
-    name: "mm"
-  sql:
-    files:
-      maxPartitionBytes: 67108864
-  driver:
-    memory: "8g"
-    maxResultSize: "2g"
-  loglevel: "ERROR"
+dask:
+  # Local Dask cluster used by cider (see README, "Dask settings").
+  n_workers: 4
+  threads_per_worker: 1
+  memory_limit: auto        # per worker, e.g. 16GiB
+  silence_logs: true
+  shuffle_method: tasks     # 'p2p' is Dask's default but fails on cider workloads
 
 
 path:
