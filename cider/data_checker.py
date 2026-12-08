@@ -310,12 +310,12 @@ class DataChecker:
             df["txn_type"] = "txn"
 
         # Save timeseries of transactions by day
-        save_df(df.groupby(['txn_type', 'day']).size().reset_index(name="count"),
+        save_df(df.groupby(['txn_type', 'day']).size().to_frame("count").reset_index(),
             outputs_path / 'datasets' / f'{name_without_spaces}_transactionsbyday.csv')
 
         # Save timeseries of subscribers by day
         save_df(
-            df.groupby(['txn_type', 'day'])['caller_id'].nunique().reset_index(name="count"),
+            df.groupby(['txn_type', 'day'])['caller_id'].nunique().to_frame("count").reset_index(),
             outputs_path / 'datasets' / f'{name_without_spaces}_subscribersbyday.csv'
         )
 

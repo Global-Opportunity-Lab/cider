@@ -13,6 +13,7 @@ dependencies:
   - distributed
   - geopandas>=0.14.0
   - pyarrow
+  - polars
   - shapely
   - rasterio
   - lightgbm

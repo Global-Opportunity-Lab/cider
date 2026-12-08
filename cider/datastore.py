@@ -234,7 +234,9 @@ class DataStore(InitializerInterface):
         Load ground truth data for home locations
         """
         home_ground_truth_fpath = self._get_input_data_file_path('home_ground_truth', missing_allowed=False)
-        self.home_ground_truth = pd.read_csv(home_ground_truth_fpath)
+        # Read IDs as strings, as the CDR loader does; integer parsing drops leading zeros and the
+        # merge with inferred home locations (string IDs) then fails or silently matches nothing.
+        self.home_ground_truth = pd.read_csv(home_ground_truth_fpath, dtype={'subscriber_id': str})
         
     def _load_poverty_scores(self) -> None:
         """
@@ -473,7 +475,7 @@ class DataStore(InitializerInterface):
 
         # If haven't already obtained timeseries of subscribers by day (e.g. in diagnostic plots), calculate it
         if not os.path.isfile(self.working_directory_path / 'datasets' / 'CDR_transactionsbyday.csv'):
-            transactions_by_day = self.cdr.groupby(['txn_type', 'day']).size().reset_index(name='count')
+            transactions_by_day = self.cdr.groupby(['txn_type', 'day']).size().to_frame('count').reset_index()
             save_df(transactions_by_day, self.working_directory_path / 'datasets' / 'CDR_transactionsbyday.csv')
 
         # Read in timeseries of subscribers by day

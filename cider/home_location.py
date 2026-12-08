@@ -130,20 +130,20 @@ class HomeLocator:
             raise ValueError('Invalid geography, must be antenna_id, tower_id, or shapefile name')
 
         if algo == "count_transactions":
-            grouped = self.ds.cdr.groupby([self.user_id, geo]).size().reset_index(name="count_transactions")
+            grouped = self.ds.cdr.groupby([self.user_id, geo]).size().to_frame("count_transactions").reset_index()
             grouped_pd = grouped.compute()
             grouped_pd = grouped_pd.sort_values([self.user_id, "count_transactions", geo], ascending=[True, False, True])
             grouped_df = grouped_pd.groupby(self.user_id, as_index=False).first()
 
         elif algo == "count_days":
-            grouped = self.ds.cdr.groupby([self.user_id, geo])["day"].nunique().reset_index(name="count_days")
+            grouped = self.ds.cdr.groupby([self.user_id, geo])["day"].nunique().to_frame("count_days").reset_index()
             grouped_pd = grouped.compute()
             grouped_pd = grouped_pd.sort_values([self.user_id, "count_days", geo], ascending=[True, False, True])
             grouped_df = grouped_pd.groupby(self.user_id, as_index=False).first()
 
         elif algo == "count_modal_days":
             per_day = (
-                self.ds.cdr.groupby([self.user_id, "day", geo]).size().reset_index(name="count_transactions_per_day")
+                self.ds.cdr.groupby([self.user_id, "day", geo]).size().to_frame("count_transactions_per_day").reset_index()
             ).compute()
             per_day = per_day.sort_values(
                 [self.user_id, "day", "count_transactions_per_day", geo],
@@ -208,7 +208,7 @@ class HomeLocator:
         table['overall_accuracy'] = overall_accuracy
 
         # Save table
-        table.to_csv(self.outputs + '/tables/' + geo + '_' + algo + '.csv', index=False)
+        table.to_csv(self.outputs / 'tables' / f'{geo}_{algo}.csv', index=False)
         self.accuracy_tables[(geo, algo)] = table
         return table
 
@@ -288,8 +288,7 @@ class HomeLocator:
         population['population'] = population['population'].fillna(0)
 
         # Save shapefile
-        population.to_file(self.outputs + '/maps/' + geo + '_' + algo + '_' + kind + '_voronoi' +
-                           str(voronoi) + '.geojson', driver='GeoJSON')
+        population.to_file(self.outputs / 'maps' / f'{geo}_{algo}_{kind}_voronoi{voronoi}.geojson', driver='GeoJSON')
 
         # Normalize population data for map
         population['population'] = population['population']/population['population'].sum()
@@ -322,8 +321,7 @@ class HomeLocator:
             if kind == 'precision' else 'Recall Map'
         ax.set_title(title)
         plt.tight_layout()
-        plt.savefig(self.outputs + '/maps/' + geo + '_' + algo + '_' + kind + '_voronoi' + str(voronoi) + '.png',
-                    dpi=300)
+        plt.savefig(self.outputs / 'maps' / f'{geo}_{algo}_{kind}_voronoi{voronoi}.png', dpi=300)
         plt.show()
 
     def pop_comparison(self, geo: str, algo: str = 'count_transactions') -> None:
@@ -385,7 +383,7 @@ class HomeLocator:
         df = gpd.GeoDataFrame(df)
 
         # Save shapefile
-        df.to_file(self.outputs + '/maps/' + geo + '_' + algo + '_' + 'pop_comparisons' + '.geojson', driver='GeoJSON')
+        df.to_file(self.outputs / 'maps' / f'{geo}_{algo}_pop_comparisons.geojson', driver='GeoJSON')
 
         # Plot map
         fig, ax = plt.subplots(1, figsize=(10, 10))
@@ -395,5 +393,5 @@ class HomeLocator:
 
         ax.axis('off')
         plt.tight_layout()
-        plt.savefig(self.outputs + '/maps/' + geo + '_' + algo + '_' + 'pop_comparisons' + '.png', dpi=300)
+        plt.savefig(self.outputs / 'maps' / f'{geo}_{algo}_pop_comparisons.png', dpi=300)
         plt.show()

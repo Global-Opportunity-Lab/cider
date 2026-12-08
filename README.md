@@ -17,7 +17,7 @@ From the root directory run `poetry install`. This installs the versions pinned 
 
 If Poetry picks up an active conda environment instead of creating a venv, deactivate it first (`conda deactivate`) or point Poetry at an interpreter with `poetry env use /path/to/python3.12`.
 
-Alternatively, with conda: `conda env create -f environment_minimal.yml`, `conda activate cider`, `pip install -r requirements.txt`, then `pip install -e .` from the repository root. `env.yml` and `env_v3_win.yml` are environments for the old PySpark version and do not work with this branch.
+Alternatively, with conda: `conda env create -f environment_minimal.yml`, `conda activate cider`, `pip install -r requirements.txt` from the repository root (this also installs cider itself in editable mode). `env.yml` and `env_v3_win.yml` are environments for the old PySpark version and do not work with this branch.
 
 ### Dask settings
 cider starts a local Dask cluster from the `dask:` block of the config file. All keys are optional; the defaults are:

@@ -182,12 +182,12 @@ class Featurizer:
                     df['txn_type'] = 'txn'
 
                 # Save timeseries of transactions by day
-                transactions_by_day = df.groupby(['txn_type', 'day']).size().reset_index(name='count')
+                transactions_by_day = df.groupby(['txn_type', 'day']).size().to_frame('count').reset_index()
                 save_df(transactions_by_day,
                         self.outputs_path / 'datasets' / f'{name_without_spaces}_transactionsbyday.csv')
 
                 # Save timeseries of subscribers by day
-                subscribers_by_day = df.groupby(['txn_type', 'day'])['caller_id'].nunique().reset_index(name='count')
+                subscribers_by_day = df.groupby(['txn_type', 'day'])['caller_id'].nunique().to_frame('count').reset_index()
                 save_df(subscribers_by_day,
                         self.outputs_path / 'datasets' / f'{name_without_spaces}_subscribersbyday.csv')
 
